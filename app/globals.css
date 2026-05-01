@@ -1,26 +1,135 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-surface-container: #221f19;
+  --color-tertiary-fixed: #dde1ff;
+  --color-bg-primary: #0D0D0D;
+  --color-on-tertiary-fixed: #041451;
+  --color-primary-fixed-dim: #e6c364;
+  --color-on-primary: #3d2e00;
+  --color-on-primary-fixed: #241a00;
+  --color-primary-container: #c9a84c;
+  --color-on-surface-variant: #d0c5b2;
+  --color-border-subtle: #2A2A2A;
+  --color-error: #ffb4ab;
+  --color-outline-variant: #4d4637;
+  --color-surface-bright: #3d3931;
+  --color-surface: #16130d;
+  --color-inverse-surface: #e9e1d7;
+  --color-on-error: #690005;
+  --color-secondary-fixed: #e8e2cf;
+  --color-surface-container-low: #1e1b15;
+  --color-secondary-container: #4a4738;
+  --color-on-tertiary: #1e2b66;
+  --color-status-success: #4CAF7D;
+  --color-on-primary-container: #503d00;
+  --color-on-secondary-container: #bab5a3;
+  --color-outline: #99907e;
+  --color-on-tertiary-container: #2e3b77;
+  --color-tertiary-fixed-dim: #b9c3ff;
+  --color-error-container: #93000a;
+  --color-surface-container-highest: #38342d;
+  --color-primary: #e6c364;
+  --color-background: #16130d;
+  --color-on-primary-fixed-variant: #584400;
+  --color-tertiary: #b9c4ff;
+  --color-secondary-fixed-dim: #ccc6b3;
+  --color-accent-gold: #C9A84C;
+  --color-surface-container-lowest: #100e08;
+  --color-surface-dim: #16130d;
+  --color-on-error-container: #ffdad6;
+  --color-on-secondary-fixed: #1e1c10;
+  --color-on-background: #e9e1d7;
+  --color-secondary: #ccc6b3;
+  --color-inverse-primary: #755b00;
+  --color-on-surface: #e9e1d7;
+  --color-on-secondary: #333123;
+  --color-surface-tint: #e6c364;
+  --color-inverse-on-surface: #343029;
+  --color-tertiary-container: #9ba8eb;
+  --color-bg-surface: #141414;
+  --color-surface-variant: #38342d;
+  --color-on-tertiary-fixed-variant: #35437e;
+  --color-status-error: #E05A3A;
+  --color-primary-fixed: #ffe08f;
+  --color-text-muted: #6B6560;
+  --color-surface-container-high: #2d2a23;
+  --color-on-secondary-fixed-variant: #4a4738;
+  --color-bg-elevated: #1C1C1C;
+  --color-text-warm-white: #F0EAD6;
+
+  --spacing-stack-md: 1.5rem;
+  --spacing-gutter: 1.5rem;
+  --spacing-max-width: 780px;
+  --spacing-stack-sm: 0.5rem;
+  --spacing-section-padding: 5rem;
+  --spacing-stack-lg: 3rem;
+
+  --font-display-hero: var(--font-playfair);
+  --font-label-mono: var(--font-dm-mono);
+  --font-body-question: var(--font-lora);
+  --font-body-output: var(--font-lora);
+  --font-label-numeric: var(--font-dm-mono);
+  --font-headline-panel: var(--font-playfair);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@utility text-display-hero {
+  font-size: 48px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  @media (min-width: 768px) {
+    font-size: 72px;
+    line-height: 1.1;
+  }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@utility text-label-mono {
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  font-weight: 500;
+}
+
+@utility text-body-question {
+  font-size: 18px;
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+@utility text-body-output {
+  font-size: 17px;
+  line-height: 1.8;
+  font-weight: 400;
+}
+
+@utility text-label-numeric {
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 500;
+}
+
+@utility text-headline-panel {
+  font-size: 24px;
+  line-height: 1.3;
+  font-weight: 600;
+  @media (min-width: 768px) {
+    font-size: 32px;
+    line-height: 1.2;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-warm-white);
+}
+
+.gold-button {
+  transition: all 0.2s ease-in-out;
+}
+
+.gold-button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
 }
