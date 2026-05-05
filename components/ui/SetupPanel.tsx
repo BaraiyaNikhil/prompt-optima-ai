@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import type { ClarifyResponse } from '@/types/api';
+import { useIsMobile } from '@/hooks/useIsMobile';
 
 const Models = [
   'GPT-5.4',
@@ -39,6 +40,7 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ClarifyResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const isMobile = useIsMobile();
 
   const handleAnalyze = async () => {
     if (!rawInput.trim()) {
@@ -84,12 +86,17 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
 
       {/* Output Type */}
       <div className="gap-stack-sm flex flex-col">
-        <label className="font-label-mono text-label-mono text-text-muted">
+        <label
+          htmlFor={`output_type_${isMobile ? 'mobile' : 'desktop'}`}
+          className="font-label-mono text-label-mono text-text-muted hidden md:block"
+        >
           OUTPUT TYPE
         </label>
         {/* Mobile: Full Dropdown */}
         <div className="relative md:hidden">
           <select
+            id="output_type_mobile"
+            name="output_type"
             value={outputType}
             onChange={(e) => setOutputType(e.target.value)}
             className="font-label-mono text-label-mono border-accent-gold bg-bg-elevated text-accent-gold w-full cursor-pointer appearance-none rounded-full border px-5 py-2.5 pr-10 transition-all focus:outline-none"
@@ -128,6 +135,8 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
           {OutputType.length > 5 && (
             <div className="relative">
               <select
+                id="output_type_desktop"
+                name="output_type"
                 value={
                   OutputType.slice(5).includes(outputType) ? outputType : ''
                 }
@@ -169,12 +178,17 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
 
       {/* Target Model */}
       <div className="gap-stack-sm mt-4 flex flex-col">
-        <label className="font-label-mono text-label-mono text-text-muted">
+        <label
+          htmlFor={`target_model_${isMobile ? 'mobile' : 'desktop'}`}
+          className="font-label-mono text-label-mono text-text-muted hidden md:block"
+        >
           TARGET MODEL
         </label>
         {/* Mobile: Full Dropdown */}
         <div className="relative md:hidden">
           <select
+            id="target_model_mobile"
+            name="target_model"
             value={targetModel}
             onChange={(e) => setTargetModel(e.target.value)}
             className="font-label-mono text-label-mono border-accent-gold bg-bg-elevated text-accent-gold w-full cursor-pointer appearance-none rounded-full border px-5 py-2.5 pr-10 transition-all focus:outline-none"
@@ -213,6 +227,8 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
           {Models.length > 5 && (
             <div className="relative">
               <select
+                id="target_model_desktop"
+                name="target_model"
                 value={Models.slice(5).includes(targetModel) ? targetModel : ''}
                 onChange={(e) => {
                   if (e.target.value) setTargetModel(e.target.value);
@@ -252,12 +268,17 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
 
       {/* Raw Prompt Input */}
       <div className="gap-stack-sm mt-6 flex flex-col">
-        <label className="font-label-mono text-label-mono text-text-muted flex w-full justify-between">
+        <label
+          htmlFor="raw_input"
+          className="font-label-mono text-label-mono text-text-muted flex w-full justify-between"
+        >
           <span>RAW INPUT</span>
           <span>{rawInput.length} / 5000</span>
         </label>
         <div className="group relative">
           <textarea
+            name="raw_input"
+            id="raw_input"
             className="bg-bg-elevated border-border-subtle text-text-warm-white font-body-question text-body-question focus:border-accent-gold focus:ring-accent-gold focus:ring-opacity-20 placeholder-text-muted h-48 w-full resize-none rounded-none border p-5 italic transition-all focus:ring-1 focus:outline-none"
             placeholder="Describe what you want to build or generate..."
             maxLength={5000}

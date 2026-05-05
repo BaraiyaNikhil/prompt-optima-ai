@@ -19,7 +19,7 @@ const lora = Lora({
 });
 
 export const metadata: Metadata = {
-  title: 'Landing Page - PROMPT OPTIMIZER AI',
+  title: 'PromptOptimaAI',
   description: 'Transforming your ideas into prompts that AI can understand',
 };
 

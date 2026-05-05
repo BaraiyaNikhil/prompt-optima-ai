@@ -21,13 +21,14 @@ export default function Home() {
               instructions.
             </p>
             <div className="pt-stack-sm">
-              <Link href="/optimize">
-                <button className="gold-button bg-accent-gold text-bg-primary font-label-mono text-label-mono border-accent-gold mx-auto flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-none border px-8 tracking-widest uppercase sm:w-auto">
-                  Start Optimizing
-                  <span className="material-symbols-outlined text-sm">
-                    arrow_forward
-                  </span>
-                </button>
+              <Link
+                href="/optimize"
+                className="gold-button bg-accent-gold text-bg-primary font-label-mono text-label-mono border-accent-gold mx-auto flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-none border px-8 tracking-widest uppercase sm:w-auto"
+              >
+                Start Optimizing
+                <span className="material-symbols-outlined text-sm">
+                  arrow_forward
+                </span>
               </Link>
             </div>
           </div>
