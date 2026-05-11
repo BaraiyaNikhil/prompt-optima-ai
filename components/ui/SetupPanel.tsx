@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import type { ClarifyResponse } from '@/types/api';
+import type { ClarifyResponse, SetupContext } from '@/types/api';
 import { useIsMobile } from '@/hooks/useIsMobile';
 
 const Models = [
@@ -30,7 +30,7 @@ const OutputType = [
 ];
 
 interface SetupPanelProps {
-  onComplete: (data: ClarifyResponse) => void;
+  onComplete: (data: ClarifyResponse, context: SetupContext) => void;
 }
 
 export default function SetupPanel({ onComplete }: SetupPanelProps) {
@@ -70,7 +70,11 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
       }
 
       setResult(data);
-      onComplete(data);
+      onComplete(data, {
+        raw_input: rawInput,
+        output_type: outputType,
+        target_model: targetModel,
+      });
     } catch (err: any) {
       setError(err.message);
     } finally {

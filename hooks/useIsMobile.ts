@@ -5,7 +5,7 @@ export function useIsMobile(breakpoint: number = 768) {
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < breakpoint);
-    
+
     // Set initial value
     handleResize();
 
