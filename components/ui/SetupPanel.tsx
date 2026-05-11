@@ -38,7 +38,6 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
   const [targetModel, setTargetModel] = useState("GPT-4.0");
   const [rawInput, setRawInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<ClarifyResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const isMobile = useIsMobile();
 
@@ -50,7 +49,6 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
 
     setLoading(true);
     setError(null);
-    setResult(null);
 
     try {
       const res = await fetch("/api/clarify", {
@@ -65,18 +63,24 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
 
       const data = await res.json();
 
+      if (res.status === 402) {
+        setError(
+          "Budget exhausted. You have used all 100 tokens for today. Your budget resets tomorrow at midnight UTC."
+        );
+        return;
+      }
+
       if (!res.ok) {
         throw new Error(data.error || "Something went wrong");
       }
 
-      setResult(data);
       onComplete(data, {
         raw_input: rawInput,
         output_type: outputType,
         target_model: targetModel,
       });
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setLoading(false);
     }

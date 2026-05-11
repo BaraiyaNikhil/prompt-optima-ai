@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import type { ClarifyRequest, RateLimitEntry } from "@/types/api";
+import type { ClarifyRequest } from "@/types/api";
+import { deductBudget } from "@/lib/budget";
 
 const systemPrompt = `You are PromptClarifier, a strict intake agent. 
 
@@ -14,7 +15,7 @@ const systemPrompt = `You are PromptClarifier, a strict intake agent.
 
       Rules:
       - Do not rewrite the prompt.
-      - Do not answer the user’s task.
+      - Do not answer the user's task.
       - Do not explain your reasoning.
       - Do not ask low-value or redundant questions or repitive information.
       - Keep questions precise and answerable.
@@ -26,6 +27,8 @@ const systemPrompt = `You are PromptClarifier, a strict intake agent.
       2. Then ask high-value missing info.
       3. Ask medium only if fewer than 3 questions were needed.
       4. Never exceed 6 questions.
+
+      Return ONLY valid JSON:
 
       Output schema:
       {
@@ -41,23 +44,22 @@ const systemPrompt = `You are PromptClarifier, a strict intake agent.
         ]
       }`;
 
-const globalForRateLimit = global as unknown as {
-  rateLimits: Map<string, RateLimitEntry>;
-};
-const rateLimits =
-  globalForRateLimit.rateLimits || new Map<string, RateLimitEntry>();
-if (process.env.NODE_ENV !== "production")
-  globalForRateLimit.rateLimits = rateLimits;
-
-function getCurrentDateString() {
-  const d = new Date();
-  return `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}`;
-}
-
 export async function POST(req: Request) {
   try {
-    const ip = req.headers.get("x-forwarded-for") || "unknown-ip";
-    const today = getCurrentDateString();
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+
+    const { entry, allowed } = deductBudget(ip, 5);
+
+    if (!allowed) {
+      return NextResponse.json(
+        {
+          error: "Budget exhausted. You have used all 100 tokens for today.",
+          remaining: entry.remaining,
+        },
+        { status: 402 }
+      );
+    }
 
     const { raw_input, output_type, target_model } =
       (await req.json()) as ClarifyRequest;
@@ -67,28 +69,6 @@ export async function POST(req: Request) {
         { error: "Raw input is required" },
         { status: 400 }
       );
-    }
-
-    const limitEntry = rateLimits.get(ip);
-    if (limitEntry) {
-      if (limitEntry.date !== today) {
-        // Reset for new day
-        rateLimits.set(ip, { count: 1, date: today });
-      } else {
-        if (limitEntry.count >= 10) {
-          return NextResponse.json(
-            {
-              error:
-                "Rate limit exceeded. You have 10 prompt optimizations a day. Try again tomorrow.",
-            },
-            { status: 429 }
-          );
-        }
-        limitEntry.count += 1;
-        rateLimits.set(ip, limitEntry);
-      }
-    } else {
-      rateLimits.set(ip, { count: 1, date: today });
     }
 
     const userPrompt = `desired_output: ${output_type || "text"}
@@ -104,11 +84,12 @@ export async function POST(req: Request) {
           Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
           "HTTP-Referer": "http://localhost:3000",
           "X-Title": "PromptOptimaAI",
+          "X-OpenRouter-Cache": "true",
         },
         body: JSON.stringify({
           models: [
+            "inclusionai/ring-2.6-1t:free",
             "openai/gpt-oss-120b:free",
-            // "inclusionai/ling-2.6-1t:free",
             "tencent/hy3-preview:free",
           ],
           messages: [
@@ -132,19 +113,18 @@ export async function POST(req: Request) {
     let parsedContent;
     try {
       const rawContent = data.choices[0].message.content;
-      // Find JSON block if wrapped in markdown
       const jsonMatch = rawContent.match(/```(?:json)?\n([\s\S]*?)```/);
       const jsonString = jsonMatch ? jsonMatch[1] : rawContent;
       parsedContent = JSON.parse(jsonString);
-    } catch (e) {
-      // Fallback if parsing fails
+    } catch {
       parsedContent = { raw_response: data.choices[0].message.content };
     }
 
-    return NextResponse.json(parsedContent);
-  } catch (err: any) {
+    return NextResponse.json({ ...parsedContent, remaining: entry.remaining });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Unknown error";
     return NextResponse.json(
-      { error: "Internal Server Error", details: err.message },
+      { error: "Internal Server Error", details: message },
       { status: 500 }
     );
   }

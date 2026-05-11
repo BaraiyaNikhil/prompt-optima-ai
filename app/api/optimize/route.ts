@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { OptimizeRequest } from "@/types/api";
+import { deductBudget } from "@/lib/budget";
 
 const SYSTEM_PROMPT = `You are PromptCompiler, an expert prompt optimization engine.
 
@@ -15,9 +16,10 @@ Transform the user's vague or incomplete request into ONE production-grade optim
 
 Remeber no matter what:
 Do not use emoji.
-Do NOT answer the user's original task.
+Do not answer the user's original task.
 ONLY generate the optimized prompt.
-Give formated Prompt
+Make sure prompt is optimized for less token
+Give only 3 most important improvements with name and reason.
 
 -----------------------------------
 MANDATORY TCREI FRAMEWORK
@@ -84,18 +86,39 @@ Return ONLY valid JSON:
 {
   "optimized_prompt": "string",
   "improvements_made": [
-    "string"
+    {"name":"string", "reason": "string"}, 
+    {"name":"string", "reason": "string"},
+    {"name":"string", "reason": "string"}
   ]
 }`;
 
 export async function POST(req: Request) {
   try {
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+
     const body = (await req.json()) as OptimizeRequest;
 
     if (!body.raw_input) {
       return NextResponse.json(
         { error: "Raw input is required" },
         { status: 400 }
+      );
+    }
+
+    // Determine cost: 10 if any question had ≥2 total answers, else 5
+    const isMulti = body.is_multi ?? [];
+    const cost = isMulti.some(Boolean) ? 10 : 5;
+
+    const { entry, allowed } = deductBudget(ip, cost);
+
+    if (!allowed) {
+      return NextResponse.json(
+        {
+          error: "Budget exhausted. You have used all 100 tokens for today.",
+          remaining: entry.remaining,
+        },
+        { status: 402 }
       );
     }
 
@@ -122,11 +145,12 @@ export async function POST(req: Request) {
           Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
           "HTTP-Referer": "http://localhost:3000",
           "X-Title": "PromptOptimaAI",
+          "X-OpenRouter-Cache": "true",
         },
         body: JSON.stringify({
           models: [
+            "inclusionai/ring-2.6-1t:free",
             "openai/gpt-oss-120b:free",
-            // "inclusionai/ling-2.6-1t:free",
             "tencent/hy3-preview:free",
           ],
           messages: [
@@ -151,7 +175,6 @@ export async function POST(req: Request) {
     let parsedContent;
     try {
       const rawContent: string = data.choices[0].message.content;
-      // Strip markdown code fences if present
       const jsonMatch = rawContent.match(/```(?:json)?\n([\s\S]*?)```/);
       const jsonString = jsonMatch ? jsonMatch[1] : rawContent;
       parsedContent = JSON.parse(jsonString);
@@ -159,7 +182,7 @@ export async function POST(req: Request) {
       parsedContent = { raw_response: data.choices[0].message.content };
     }
 
-    return NextResponse.json(parsedContent);
+    return NextResponse.json({ ...parsedContent, remaining: entry.remaining });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Unknown error";
     return NextResponse.json(

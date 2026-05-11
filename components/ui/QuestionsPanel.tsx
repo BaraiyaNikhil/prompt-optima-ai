@@ -11,7 +11,7 @@ import type {
 interface QuestionsPanelProps {
   clarifyData: ClarifyResponse;
   setupContext: SetupContext;
-  onComplete: (result: OptimizeResponse) => void;
+  onComplete: (result: OptimizeResponse, remaining: number) => void;
 }
 
 const INITIAL_VISIBLE = 3;
@@ -44,6 +44,7 @@ export default function QuestionsPanel({
   const [showAll, setShowAll] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [budgetExhausted, setBudgetExhausted] = useState(false);
 
   // --- derived ---
   const visibleQuestions = showAll
@@ -97,6 +98,7 @@ export default function QuestionsPanel({
 
     setLoading(true);
     setError(null);
+    setBudgetExhausted(false);
 
     const clarifications = questions
       .map((q) => ({
@@ -104,6 +106,14 @@ export default function QuestionsPanel({
         answer: getEffectiveAnswer(q.id),
       }))
       .filter((c) => c.answer !== "");
+
+    // Compute is_multi: true if question[i] had ≥2 total answers (chips + custom)
+    const is_multi = questions.map((q) => {
+      const chipCount = answers[q.id]?.length ?? 0;
+      const hasCustom =
+        customOpen[q.id] && customText[q.id]?.trim().length > 0 ? 1 : 0;
+      return chipCount + hasCustom >= 2;
+    });
 
     try {
       const res = await fetch("/api/optimize", {
@@ -114,16 +124,22 @@ export default function QuestionsPanel({
           output_type: setupContext.output_type,
           target_model: setupContext.target_model,
           clarifications,
+          is_multi,
         }),
       });
 
       const data = await res.json();
 
+      if (res.status === 402) {
+        setBudgetExhausted(true);
+        return;
+      }
+
       if (!res.ok) {
         throw new Error(data.error || "Optimization failed");
       }
 
-      onComplete(data as OptimizeResponse);
+      onComplete(data as OptimizeResponse, data.remaining ?? 100);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -207,7 +223,7 @@ export default function QuestionsPanel({
                           &ldquo;{suggestion}&rdquo;
                         </span>
 
-                        {/* Custom Checkbox visual indicator */}
+                        {/* Checkbox visual indicator */}
                         <div
                           className={`flex h-5 w-5 shrink-0 items-center justify-center border transition-colors ${
                             isSelected
@@ -293,7 +309,27 @@ export default function QuestionsPanel({
         </div>
       )}
 
-      {/* ── Error ── */}
+      {/* ── Budget Exhausted Banner ── */}
+      {budgetExhausted && (
+        <div className="border-status-error mt-6 border bg-[#1c0d0d] p-4">
+          <div className="flex items-start gap-3">
+            <span className="material-symbols-outlined text-status-error mt-0.5 text-[18px]">
+              token
+            </span>
+            <div>
+              <p className="font-label-mono text-status-error text-[11px] tracking-widest uppercase">
+                Budget Exhausted
+              </p>
+              <p className="font-body-output text-text-muted mt-1 text-sm">
+                You have used all 100 tokens for today. Your budget resets
+                tomorrow at midnight UTC.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Generic Error ── */}
       {error && (
         <div className="border-error text-error font-body-output mt-6 border bg-[#1c0d0d] p-4 text-sm">
           {error}

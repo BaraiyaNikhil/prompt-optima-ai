@@ -1,5 +1,5 @@
-export interface RateLimitEntry {
-  count: number;
+export interface BudgetEntry {
+  remaining: number;
   date: string;
 }
 
@@ -35,11 +35,12 @@ export interface OptimizeRequest {
   output_type: string;
   target_model: string;
   clarifications: Array<{ question: string; answer: string }>;
+  is_multi: boolean[]; // true if question[i] had ≥2 total answers (chips + custom)
 }
 
 /** Response from /api/optimize (PromptCompiler output) */
 export interface OptimizeResponse {
   optimized_prompt: string;
-  assumptions: string[];
-  why_it_works: string;
+  improvements_made: Array<{ name: string; reason: string }>;
+  remaining?: number; // tokens left after this call
 }
