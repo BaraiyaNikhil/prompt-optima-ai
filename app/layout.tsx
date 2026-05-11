@@ -1,26 +1,26 @@
-import type { Metadata } from 'next';
-import { Playfair_Display, DM_Mono, Lora } from 'next/font/google';
-import './globals.css';
+import type { Metadata } from "next";
+import { Playfair_Display, DM_Mono, Lora } from "next/font/google";
+import "./globals.css";
 
 const playfair = Playfair_Display({
-  variable: '--font-playfair',
-  subsets: ['latin'],
+  variable: "--font-playfair",
+  subsets: ["latin"],
 });
 
 const dmMono = DM_Mono({
-  variable: '--font-dm-mono',
-  weight: ['300', '400', '500'],
-  subsets: ['latin'],
+  variable: "--font-dm-mono",
+  weight: ["300", "400", "500"],
+  subsets: ["latin"],
 });
 
 const lora = Lora({
-  variable: '--font-lora',
-  subsets: ['latin'],
+  variable: "--font-lora",
+  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: 'PromptOptimaAI',
-  description: 'Transforming your ideas into prompts that AI can understand',
+  title: "PromptOptimaAI",
+  description: "Transforming your ideas into prompts that AI can understand",
 };
 
 export default function RootLayout({

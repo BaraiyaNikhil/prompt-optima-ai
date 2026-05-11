@@ -1,57 +1,7 @@
-import { NextResponse } from 'next/server';
-import type { ClarifyRequest, RateLimitEntry } from '@/types/api';
+import { NextResponse } from "next/server";
+import type { ClarifyRequest, RateLimitEntry } from "@/types/api";
 
-const globalForRateLimit = global as unknown as {
-  rateLimits: Map<string, RateLimitEntry>;
-};
-const rateLimits =
-  globalForRateLimit.rateLimits || new Map<string, RateLimitEntry>();
-if (process.env.NODE_ENV !== 'production')
-  globalForRateLimit.rateLimits = rateLimits;
-
-function getCurrentDateString() {
-  const d = new Date();
-  return `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}`;
-}
-
-export async function POST(req: Request) {
-  try {
-    const ip = req.headers.get('x-forwarded-for') || 'unknown-ip';
-    const today = getCurrentDateString();
-
-    const { raw_input, output_type, target_model } =
-      (await req.json()) as ClarifyRequest;
-
-    if (!raw_input) {
-      return NextResponse.json(
-        { error: 'Raw input is required' },
-        { status: 400 }
-      );
-    }
-
-    const limitEntry = rateLimits.get(ip);
-    if (limitEntry) {
-      if (limitEntry.date !== today) {
-        // Reset for new day
-        rateLimits.set(ip, { count: 1, date: today });
-      } else {
-        if (limitEntry.count >= 10) {
-          return NextResponse.json(
-            {
-              error:
-                'Rate limit exceeded. You have 10 prompt optimizations a day. Try again tomorrow.',
-            },
-            { status: 429 }
-          );
-        }
-        limitEntry.count += 1;
-        rateLimits.set(ip, limitEntry);
-      }
-    } else {
-      rateLimits.set(ip, { count: 1, date: today });
-    }
-
-    const systemPrompt = `You are PromptClarifier, a strict intake agent.
+const systemPrompt = `You are PromptClarifier, a strict intake agent. 
 
       Your job:
       - Read the user's desired_output, models, and vague_prompt.
@@ -83,7 +33,7 @@ export async function POST(req: Request) {
         "question_count": 3-6,
         "questions": [
           {
-            "id": 1,
+            "id": uniqueid,
             "question": "string",
             "type": "critical | high | medium",
             "suggestions": ["string", "string", "string"]
@@ -91,27 +41,81 @@ export async function POST(req: Request) {
         ]
       }`;
 
-    const userPrompt = `desired_output: ${output_type || 'text'}
-model: ${target_model || 'unknown'}
-vague_prompt: ${raw_input}`;
+const globalForRateLimit = global as unknown as {
+  rateLimits: Map<string, RateLimitEntry>;
+};
+const rateLimits =
+  globalForRateLimit.rateLimits || new Map<string, RateLimitEntry>();
+if (process.env.NODE_ENV !== "production")
+  globalForRateLimit.rateLimits = rateLimits;
+
+function getCurrentDateString() {
+  const d = new Date();
+  return `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}`;
+}
+
+export async function POST(req: Request) {
+  try {
+    const ip = req.headers.get("x-forwarded-for") || "unknown-ip";
+    const today = getCurrentDateString();
+
+    const { raw_input, output_type, target_model } =
+      (await req.json()) as ClarifyRequest;
+
+    if (!raw_input) {
+      return NextResponse.json(
+        { error: "Raw input is required" },
+        { status: 400 }
+      );
+    }
+
+    const limitEntry = rateLimits.get(ip);
+    if (limitEntry) {
+      if (limitEntry.date !== today) {
+        // Reset for new day
+        rateLimits.set(ip, { count: 1, date: today });
+      } else {
+        if (limitEntry.count >= 10) {
+          return NextResponse.json(
+            {
+              error:
+                "Rate limit exceeded. You have 10 prompt optimizations a day. Try again tomorrow.",
+            },
+            { status: 429 }
+          );
+        }
+        limitEntry.count += 1;
+        rateLimits.set(ip, limitEntry);
+      }
+    } else {
+      rateLimits.set(ip, { count: 1, date: today });
+    }
+
+    const userPrompt = `desired_output: ${output_type || "text"}
+                        model: ${target_model || "unknown"}
+                        vague_prompt: ${raw_input}`;
 
     const response = await fetch(
-      'https://openrouter.ai/api/v1/chat/completions',
+      "https://openrouter.ai/api/v1/chat/completions",
       {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
           Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-          'HTTP-Referer': 'http://localhost:3000',
-          'X-Title': 'PromptOptimaAI',
+          "HTTP-Referer": "http://localhost:3000",
+          "X-Title": "PromptOptimaAI",
         },
         body: JSON.stringify({
-          model: 'inclusionai/ling-2.6-1t:free',
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userPrompt },
+          models: [
+            "openai/gpt-oss-120b:free",
+            // "inclusionai/ling-2.6-1t:free",
+            "tencent/hy3-preview:free",
           ],
-          response_format: { type: 'json_object' },
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt },
+          ],
+          response_format: { type: "json_object" },
         }),
       }
     );
@@ -119,7 +123,7 @@ vague_prompt: ${raw_input}`;
     if (!response.ok) {
       const err = await response.text();
       return NextResponse.json(
-        { error: 'Failed to connect to AI model', details: err },
+        { error: "Failed to connect to AI model", details: err },
         { status: response.status }
       );
     }
@@ -140,7 +144,7 @@ vague_prompt: ${raw_input}`;
     return NextResponse.json(parsedContent);
   } catch (err: any) {
     return NextResponse.json(
-      { error: 'Internal Server Error', details: err.message },
+      { error: "Internal Server Error", details: err.message },
       { status: 500 }
     );
   }

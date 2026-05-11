@@ -1,32 +1,32 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import type { ClarifyResponse, SetupContext } from '@/types/api';
-import { useIsMobile } from '@/hooks/useIsMobile';
+import React, { useState } from "react";
+import type { ClarifyResponse, SetupContext } from "@/types/api";
+import { useIsMobile } from "@/hooks/useIsMobile";
 
 const Models = [
-  'GPT-5.4',
-  'GPT-4.0',
-  'CLAUDE 4.5 SONNET',
-  'CLAUDE 4.5 OPUS',
-  'CLAUDE 4.5 HAIKU',
-  'GEMINI 3 PRO',
-  'GEMINI 3 FLASH',
-  'DEEPSEEK-V4',
-  'LLAMA 4',
-  'LLAMA 3',
-  'GROK 4',
+  "GPT-5.4",
+  "GPT-4.0",
+  "CLAUDE 4.5 SONNET",
+  "CLAUDE 4.5 OPUS",
+  "CLAUDE 4.5 HAIKU",
+  "GEMINI 3 PRO",
+  "GEMINI 3 FLASH",
+  "DEEPSEEK-V4",
+  "LLAMA 4",
+  "LLAMA 3",
+  "GROK 4",
 ];
 
 const OutputType = [
-  'WRITING',
-  'CODING',
-  'IMAGE',
-  'VIDEO',
-  'RESEARCH',
-  'AUDIO',
-  'DATA ANALYSIS',
-  'BRAINSTORMING',
+  "WRITING",
+  "CODING",
+  "IMAGE",
+  "VIDEO",
+  "RESEARCH",
+  "AUDIO",
+  "DATA ANALYSIS",
+  "BRAINSTORMING",
 ];
 
 interface SetupPanelProps {
@@ -34,9 +34,9 @@ interface SetupPanelProps {
 }
 
 export default function SetupPanel({ onComplete }: SetupPanelProps) {
-  const [outputType, setOutputType] = useState('WRITING');
-  const [targetModel, setTargetModel] = useState('GPT-4.0');
-  const [rawInput, setRawInput] = useState('');
+  const [outputType, setOutputType] = useState("WRITING");
+  const [targetModel, setTargetModel] = useState("GPT-4.0");
+  const [rawInput, setRawInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ClarifyResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +44,7 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
 
   const handleAnalyze = async () => {
     if (!rawInput.trim()) {
-      setError('Please enter a raw prompt first.');
+      setError("Please enter a raw prompt first.");
       return;
     }
 
@@ -53,9 +53,9 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
     setResult(null);
 
     try {
-      const res = await fetch('/api/clarify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/clarify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           raw_input: rawInput,
           output_type: outputType,
@@ -66,7 +66,7 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || 'Something went wrong');
+        throw new Error(data.error || "Something went wrong");
       }
 
       setResult(data);
@@ -91,7 +91,7 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
       {/* Output Type */}
       <div className="gap-stack-sm flex flex-col">
         <label
-          htmlFor={`output_type_${isMobile ? 'mobile' : 'desktop'}`}
+          htmlFor={`output_type_${isMobile ? "mobile" : "desktop"}`}
           className="font-label-mono text-label-mono text-text-muted hidden md:block"
         >
           OUTPUT TYPE
@@ -129,8 +129,8 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
               onClick={() => setOutputType(type)}
               className={`font-label-mono text-label-mono rounded-full border px-5 py-2.5 transition-all ${
                 outputType === type
-                  ? 'border-accent-gold bg-bg-elevated text-accent-gold'
-                  : 'border-border-subtle text-text-warm-white hover:border-text-muted bg-transparent'
+                  ? "border-accent-gold bg-bg-elevated text-accent-gold"
+                  : "border-border-subtle text-text-warm-white hover:border-text-muted bg-transparent"
               }`}
             >
               {type}
@@ -142,15 +142,15 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
                 id="output_type_desktop"
                 name="output_type"
                 value={
-                  OutputType.slice(5).includes(outputType) ? outputType : ''
+                  OutputType.slice(5).includes(outputType) ? outputType : ""
                 }
                 onChange={(e) => {
                   if (e.target.value) setOutputType(e.target.value);
                 }}
                 className={`font-label-mono text-label-mono cursor-pointer appearance-none rounded-full border px-5 py-2.5 pr-10 transition-all focus:outline-none ${
                   OutputType.slice(5).includes(outputType)
-                    ? 'border-accent-gold bg-bg-elevated text-accent-gold'
-                    : 'border-border-subtle text-text-warm-white hover:border-text-muted bg-transparent'
+                    ? "border-accent-gold bg-bg-elevated text-accent-gold"
+                    : "border-border-subtle text-text-warm-white hover:border-text-muted bg-transparent"
                 }`}
               >
                 <option
@@ -183,7 +183,7 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
       {/* Target Model */}
       <div className="gap-stack-sm mt-4 flex flex-col">
         <label
-          htmlFor={`target_model_${isMobile ? 'mobile' : 'desktop'}`}
+          htmlFor={`target_model_${isMobile ? "mobile" : "desktop"}`}
           className="font-label-mono text-label-mono text-text-muted hidden md:block"
         >
           TARGET MODEL
@@ -221,8 +221,8 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
               onClick={() => setTargetModel(model)}
               className={`font-label-mono text-label-mono rounded-full border px-5 py-2.5 transition-all ${
                 targetModel === model
-                  ? 'border-accent-gold bg-bg-elevated text-accent-gold'
-                  : 'border-border-subtle text-text-warm-white hover:border-text-muted bg-transparent'
+                  ? "border-accent-gold bg-bg-elevated text-accent-gold"
+                  : "border-border-subtle text-text-warm-white hover:border-text-muted bg-transparent"
               }`}
             >
               {model}
@@ -233,14 +233,14 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
               <select
                 id="target_model_desktop"
                 name="target_model"
-                value={Models.slice(5).includes(targetModel) ? targetModel : ''}
+                value={Models.slice(5).includes(targetModel) ? targetModel : ""}
                 onChange={(e) => {
                   if (e.target.value) setTargetModel(e.target.value);
                 }}
                 className={`font-label-mono text-label-mono cursor-pointer appearance-none rounded-full border px-2 py-2.5 pr-10 transition-all focus:outline-none ${
                   Models.slice(5).includes(targetModel)
-                    ? 'border-accent-gold bg-bg-elevated text-accent-gold'
-                    : 'border-border-subtle text-text-warm-white hover:border-text-muted bg-transparent'
+                    ? "border-accent-gold bg-bg-elevated text-accent-gold"
+                    : "border-border-subtle text-text-warm-white hover:border-text-muted bg-transparent"
                 }`}
               >
                 <option
@@ -310,27 +310,15 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
       <button
         onClick={handleAnalyze}
         disabled={loading}
-        className="bg-accent-gold text-bg-primary font-label-mono text-label-mono mt-6 flex h-[52px] w-full items-center justify-center gap-2 rounded-none transition-all hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:brightness-100"
+        className="bg-accent-gold text-bg-primary font-label-mono text-label-mono mt-6 flex h-[52px] w-full items-center justify-center gap-2 rounded-none font-semibold transition-all hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:brightness-100"
       >
-        <span>{loading ? 'ANALYZING...' : 'ANALYZE MY IDEA'}</span>
+        <span>{loading ? "ANALYZING..." : "ANALYZE MY IDEA"}</span>
         {!loading && (
           <span className="material-symbols-outlined text-[18px]">
             arrow_forward
           </span>
         )}
       </button>
-
-      {/* JSON Result (Temporary display) */}
-      {result && (
-        <div className="bg-bg-elevated border-border-subtle mt-8 border p-6">
-          <h3 className="font-label-mono text-accent-gold mb-4">
-            API RESPONSE
-          </h3>
-          <pre className="text-text-warm-white overflow-x-auto font-mono text-xs whitespace-pre-wrap">
-            {JSON.stringify(result, null, 2)}
-          </pre>
-        </div>
-      )}
     </div>
   );
 }

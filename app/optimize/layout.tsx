@@ -1,11 +1,11 @@
-import React from 'react';
-import Header from '@/components/layout/Header';
-import SideNav from '@/components/layout/SideNav';
-import { Metadata } from 'next';
+import React from "react";
+import Header from "@/components/layout/Header";
+import SideNav from "@/components/layout/SideNav";
+import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: 'Optimize Prompt - PromptOptimaAI',
-  description: 'AI prompt optimizer',
+  title: "Optimize Prompt - PromptOptimaAI",
+  description: "AI prompt optimizer",
 };
 
 export default function OptimizeLayout({

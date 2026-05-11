@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import type {
   ClarifyResponse,
   SetupContext,
   OptimizeResponse,
-} from '@/types/api';
-import SetupPanel from '@/components/ui/SetupPanel';
-import QuestionsPanel from '@/components/ui/QuestionsPanel';
+} from "@/types/api";
+import SetupPanel from "@/components/ui/SetupPanel";
+import QuestionsPanel from "@/components/ui/QuestionsPanel";
 
 export default function OptimizePage() {
   const [currentStep, setCurrentStep] = useState(1);
@@ -36,15 +36,15 @@ export default function OptimizePage() {
       {/* Step Indicator */}
       <div className="flex w-full items-center">
         <div
-          className={`font-label-mono text-label-mono flex items-center ${currentStep >= 1 ? 'text-accent-gold' : 'text-text-muted opacity-50'}`}
+          className={`font-label-mono text-label-mono flex items-center ${currentStep >= 1 ? "text-accent-gold" : "text-text-muted opacity-50"}`}
         >
           <span
             className={`mr-2 flex h-6 w-6 items-center justify-center rounded-full ${
               currentStep > 1
-                ? 'border-accent-gold border'
+                ? "border-accent-gold border"
                 : currentStep === 1
-                  ? 'bg-accent-gold text-bg-primary'
-                  : 'border-border-subtle border'
+                  ? "bg-accent-gold text-bg-primary"
+                  : "border-border-subtle border"
             }`}
           >
             {currentStep > 1 ? (
@@ -52,22 +52,22 @@ export default function OptimizePage() {
                 check
               </span>
             ) : (
-              '1'
+              "1"
             )}
           </span>
           <span>SETUP</span>
         </div>
         <div className="bg-border-subtle mx-4 h-px flex-1"></div>
         <div
-          className={`font-label-mono text-label-mono flex items-center ${currentStep >= 2 ? 'text-accent-gold' : 'text-text-muted opacity-50'}`}
+          className={`font-label-mono text-label-mono flex items-center ${currentStep >= 2 ? "text-accent-gold" : "text-text-muted opacity-50"}`}
         >
           <span
             className={`mr-2 flex h-6 w-6 items-center justify-center rounded-full ${
               currentStep > 2
-                ? 'border-accent-gold border'
+                ? "border-accent-gold border"
                 : currentStep === 2
-                  ? 'bg-accent-gold text-bg-primary'
-                  : 'border-border-subtle border'
+                  ? "bg-accent-gold text-bg-primary"
+                  : "border-border-subtle border"
             }`}
           >
             {currentStep > 2 ? (
@@ -75,17 +75,17 @@ export default function OptimizePage() {
                 check
               </span>
             ) : (
-              '2'
+              "2"
             )}
           </span>
           <span>QUESTIONS</span>
         </div>
         <div className="bg-border-subtle mx-4 h-px flex-1"></div>
         <div
-          className={`font-label-mono text-label-mono flex items-center ${currentStep >= 3 ? 'text-accent-gold' : 'text-text-muted opacity-50'}`}
+          className={`font-label-mono text-label-mono flex items-center ${currentStep >= 3 ? "text-accent-gold" : "text-text-muted opacity-50"}`}
         >
           <span
-            className={`mr-2 flex h-6 w-6 items-center justify-center rounded-full ${currentStep >= 3 ? 'bg-accent-gold text-bg-primary' : 'border-border-subtle border'}`}
+            className={`mr-2 flex h-6 w-6 items-center justify-center rounded-full ${currentStep >= 3 ? "bg-accent-gold text-bg-primary" : "border-border-subtle border"}`}
           >
             3
           </span>
