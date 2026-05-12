@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { OptimizeRequest } from "@/types/api";
-import { deductBudget } from "@/lib/budget";
+import { hasAvailableBudget, consumeBudget, getBudget } from "@/lib/budget";
 
 const SYSTEM_PROMPT = `You are PromptCompiler, an expert prompt optimization engine.
 
@@ -81,7 +81,7 @@ unless explicitly needed.
 OUTPUT FORMAT
 -----------------------------------
 
-Return ONLY valid JSON:
+Return ONLY valid JSON. Use double quotes for all keys and strings. :
 
 {
   "optimized_prompt": "string",
@@ -106,17 +106,13 @@ export async function POST(req: Request) {
       );
     }
 
-    // Determine cost: 10 if any question had ≥2 total answers, else 5
-    const isMulti = body.is_multi ?? [];
-    const cost = isMulti.some(Boolean) ? 10 : 5;
-
-    const { entry, allowed } = deductBudget(ip, cost);
-
-    if (!allowed) {
+    // Determine cost: we just check balance here
+    if (!hasAvailableBudget(ip)) {
+      const entry = getBudget(ip);
       return NextResponse.json(
         {
-          error: "Budget exhausted. You have used all 100 tokens for today.",
-          remaining: entry.remaining,
+          error: "Budget exhausted. You have used all your tokens for today.",
+          remaining: Math.max(0, entry.remaining),
         },
         { status: 402 }
       );
@@ -172,13 +168,33 @@ export async function POST(req: Request) {
 
     const data = await response.json();
 
+    // Dynamic Token Deduction
+    let tokenUsage = data.usage?.total_tokens;
+    if (typeof tokenUsage !== "number") {
+      const rawText = data.choices?.[0]?.message?.content || "";
+      tokenUsage = rawText.length;
+    }
+    console.log(tokenUsage);
+    const entry = consumeBudget(ip, tokenUsage);
+
     let parsedContent;
     try {
-      const rawContent: string = data.choices[0].message.content;
-      const jsonMatch = rawContent.match(/```(?:json)?\n([\s\S]*?)```/);
-      const jsonString = jsonMatch ? jsonMatch[1] : rawContent;
-      parsedContent = JSON.parse(jsonString);
-    } catch {
+      let rawContent: string = data.choices[0].message.content;
+
+      // Extract everything between the first '{' and the last '}'
+      const firstBrace = rawContent.indexOf("{");
+      const lastBrace = rawContent.lastIndexOf("}");
+
+      if (firstBrace !== -1 && lastBrace !== -1) {
+        rawContent = rawContent.substring(firstBrace, lastBrace + 1);
+      }
+
+      parsedContent = JSON.parse(rawContent);
+    } catch (e) {
+      console.error(
+        "JSON parsing failed. Raw content:",
+        data.choices[0].message.content
+      );
       parsedContent = { raw_response: data.choices[0].message.content };
     }
 

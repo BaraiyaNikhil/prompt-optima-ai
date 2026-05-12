@@ -10,8 +10,8 @@ interface BudgetState {
 
 export function useBudget(refreshTrigger?: number) {
   const [state, setState] = useState<BudgetState>({
-    remaining: 100,
-    total: 100,
+    remaining: 20000,
+    total: 20000,
     loading: true,
   });
 

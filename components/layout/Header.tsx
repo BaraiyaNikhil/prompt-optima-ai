@@ -49,48 +49,72 @@ export default function Header({
         {/* Center: Budget Meter */}
         <div className="flex flex-1 items-center justify-center gap-4 px-8">
           {/* Label */}
-          <div className="font-label-mono text-text-muted hidden items-center gap-1.5 text-[12px] tracking-widest sm:flex">
-            <span
-              className="inline-block h-1.5 w-1.5 rounded-full"
-              style={{ backgroundColor: budgetColor }}
-            />
-            BUDGET
+          <div className="font-label-mono text-text-muted hidden items-center gap-2 text-[11px] tracking-[0.2em] uppercase sm:flex">
+            <span className="relative flex h-2 w-2 items-center justify-center">
+              <span
+                className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-40"
+                style={{ backgroundColor: budgetColor }}
+              />
+              <span
+                className="relative inline-flex h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: budgetColor }}
+              />
+            </span>
+            SYS.BUDGET
           </div>
 
           {/* Track */}
           <div
-            className="border-border-subtle relative h-px w-full max-w-[240px] overflow-hidden border-t"
+            className="bg-bg-secondary border-border-subtle relative h-2 w-full max-w-[240px] overflow-hidden rounded-sm border"
             role="meter"
-            aria-valuenow={remaining}
+            aria-valuenow={Math.max(0, remaining)}
             aria-valuemin={0}
             aria-valuemax={total}
-            aria-label={`${remaining} of ${total} tokens remaining`}
+            aria-label={`${Math.round(pct)}% remaining`}
           >
+            {/* Grid pattern background for brutalist vibe */}
+            <div
+              className="absolute inset-0 opacity-20"
+              style={{
+                backgroundImage:
+                  "linear-gradient(90deg, var(--color-border-subtle) 1px, transparent 1px)",
+                backgroundSize: "10px 100%",
+              }}
+            />
+
+            {/* The fill bar */}
             <div
               ref={barRef}
-              className="absolute top-0 left-0 h-px"
+              className="absolute top-0 left-0 h-full"
               style={{
                 width: `${pct}%`,
                 backgroundColor: budgetColor,
-                boxShadow: loading ? "none" : `0 0 6px ${budgetColor}60`,
+                boxShadow: loading
+                  ? "none"
+                  : `inset 0 0 4px rgba(255,255,255,0.2), 0 0 10px ${budgetColor}40`,
                 transition:
-                  "width 0.6s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.4s ease",
+                  "width 0.8s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.4s ease",
               }}
-            />
+            >
+              {/* Scanline effect on the fill */}
+              <div className="absolute inset-0 bg-linear-to-b from-white/10 to-transparent" />
+            </div>
           </div>
 
           {/* Remaining count */}
           <div
-            className="font-label-mono text-[12px] tabular-nums"
-            style={{ color: budgetColor }}
+            className="font-label-mono text-[11px] tracking-widest tabular-nums"
+            style={{
+              color: budgetColor,
+              textShadow: `0 0 12px ${budgetColor}40`,
+            }}
           >
             {loading ? (
-              <span className="opacity-40">—</span>
+              <span className="animate-pulse opacity-40">CALC...</span>
             ) : (
-              <span>
-                {remaining}
-                <span className="text-text-muted opacity-50">/{total}</span>
-              </span>
+              <div className="flex flex-col leading-none sm:flex-row sm:items-center sm:gap-1.5">
+                <span className="text-[13px]">{Math.round(pct)}%</span>
+              </div>
             )}
           </div>
         </div>

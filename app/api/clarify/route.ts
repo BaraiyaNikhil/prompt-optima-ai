@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { ClarifyRequest } from "@/types/api";
-import { deductBudget } from "@/lib/budget";
+import { hasAvailableBudget, consumeBudget, getBudget } from "@/lib/budget";
 
 const systemPrompt = `You are PromptClarifier, a strict intake agent. 
 
@@ -21,14 +21,15 @@ const systemPrompt = `You are PromptClarifier, a strict intake agent.
       - Keep questions precise and answerable.
       - Each question must have exactly 3 suggestions to reduce user effort.
       - Output valid JSON only.
+      - Id of question must be string and generated using UUID v4 algorithm.
 
       Question selection logic:
       1. Ask critical missing info first.
       2. Then ask high-value missing info.
       3. Ask medium only if fewer than 3 questions were needed.
-      4. Never exceed 6 questions.
+      4. Never exceed 6 questions but don't force for only 3 questions if more is needed and don't ask crtitcal questions only if you dont need it.
 
-      Return ONLY valid JSON:
+      Return ONLY valid JSON. Use double quotes for all keys and strings. No markdown formatting:
 
       Output schema:
       {
@@ -36,7 +37,7 @@ const systemPrompt = `You are PromptClarifier, a strict intake agent.
         "question_count": 3-6,
         "questions": [
           {
-            "id": uniqueid,
+            "id": "string",
             "question": "string",
             "type": "critical | high | medium",
             "suggestions": ["string", "string", "string"]
@@ -49,13 +50,12 @@ export async function POST(req: Request) {
     const ip =
       req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
 
-    const { entry, allowed } = deductBudget(ip, 5);
-
-    if (!allowed) {
+    if (!hasAvailableBudget(ip)) {
+      const entry = getBudget(ip);
       return NextResponse.json(
         {
-          error: "Budget exhausted. You have used all 100 tokens for today.",
-          remaining: entry.remaining,
+          error: "Budget exhausted. You have used all your tokens for today.",
+          remaining: Math.max(0, entry.remaining),
         },
         { status: 402 }
       );
@@ -111,12 +111,33 @@ export async function POST(req: Request) {
 
     const data = await response.json();
     let parsedContent;
+
+    // Dynamic Token Deduction
+    let tokenUsage = data.usage?.total_tokens;
+    if (typeof tokenUsage !== "number") {
+      const rawText = data.choices?.[0]?.message?.content || "";
+      tokenUsage = rawText.length;
+    }
+    console.log(tokenUsage);
+    const entry = consumeBudget(ip, tokenUsage);
+
     try {
-      const rawContent = data.choices[0].message.content;
-      const jsonMatch = rawContent.match(/```(?:json)?\n([\s\S]*?)```/);
-      const jsonString = jsonMatch ? jsonMatch[1] : rawContent;
-      parsedContent = JSON.parse(jsonString);
-    } catch {
+      let rawContent: string = data.choices[0].message.content;
+
+      // Extract everything between the first '{' and the last '}'
+      const firstBrace = rawContent.indexOf("{");
+      const lastBrace = rawContent.lastIndexOf("}");
+
+      if (firstBrace !== -1 && lastBrace !== -1) {
+        rawContent = rawContent.substring(firstBrace, lastBrace + 1);
+      }
+
+      parsedContent = JSON.parse(rawContent);
+    } catch (e) {
+      console.error(
+        "JSON parsing failed. Raw content:",
+        data.choices[0].message.content
+      );
       parsedContent = { raw_response: data.choices[0].message.content };
     }
 
