@@ -65,13 +65,24 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
 
       if (res.status === 402) {
         setError(
-          "Budget exhausted. You have used all 100 tokens for today. Your budget resets tomorrow at midnight UTC."
+          "Budget exhausted. You have used all tokens for today. Your budget resets tomorrow at midnight UTC."
         );
         return;
       }
 
       if (!res.ok) {
         throw new Error(data.error || "Something went wrong");
+      }
+
+      if (
+        !data ||
+        data.raw_response ||
+        (data.questions === undefined && data.need_more_info === undefined)
+      ) {
+        setError(
+          "The AI provided an invalid or empty response. Please try again."
+        );
+        return;
       }
 
       onComplete(data, {

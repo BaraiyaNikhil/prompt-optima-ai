@@ -3,9 +3,6 @@ import Link from "next/link";
 export default function Home() {
   return (
     <>
-      {/* TopAppBar */}
-      <header className="bg-bg-primary border-border-subtle sticky top-0 z-50 w-full border-b"></header>
-
       <main className="py-section-padding flex grow flex-col items-center justify-center px-6">
         <div className="max-w-max-width space-y-stack-lg mx-auto flex w-full flex-col items-center text-center">
           {/* Hero Section */}

@@ -29,7 +29,7 @@ export default function OptimizeLayout({
               alt="PromptOptima AI"
               width={52}
               height={52}
-              className="object-contain"
+              className="h-auto w-auto object-contain"
             />
           </Link>
         </div>

@@ -39,7 +39,7 @@ export default function ResultPanel({
 
       {/* The Reveal (Output Panel) */}
       <div className="bg-bg-surface border-border-subtle border-t-accent-gold group relative mb-8 rounded border border-t-2 p-8 shadow-[0_8px_30px_rgb(0,0,0,0.5)]">
-        <div className="absolute top-0 right-0 flex items-center space-x-2 p-4 opacity-50">
+        <div className="absolute top-0 right-0 hidden items-center space-x-2 p-4 opacity-50 md:flex">
           <span className="bg-status-success h-2 w-2 rounded-full shadow-[0_0_8px_rgba(76,175,125,0.8)]"></span>
           <span className="font-label-mono text-text-muted text-[10px] tracking-widest uppercase">
             Process Complete
@@ -98,7 +98,7 @@ export default function ResultPanel({
       <div className="mt-auto flex flex-col gap-4 pt-8 sm:flex-row">
         <button
           onClick={handleCopy}
-          className="bg-accent-gold text-bg-primary font-label-mono text-label-mono group flex h-[52px] flex-1 transform items-center justify-center space-x-2 rounded px-6 uppercase transition-all duration-300 hover:-translate-y-0.5 hover:bg-white"
+          className="bg-accent-gold text-bg-primary font-label-mono text-label-mono group flex h-[52px] flex-1 transform items-center justify-center space-x-2 rounded px-6 font-semibold uppercase transition-all hover:-translate-y-0.5 hover:brightness-110"
         >
           <span className="material-symbols-outlined text-lg">
             {copied ? "check" : "content_copy"}
@@ -107,9 +107,11 @@ export default function ResultPanel({
         </button>
         <button
           onClick={onReset}
-          className="border-border-subtle hover:border-accent-gold text-text-warm-white hover:text-accent-gold font-label-mono text-label-mono group flex h-[52px] flex-1 items-center justify-center space-x-2 rounded border px-6 uppercase transition-all duration-300"
+          className="border-border-subtle text-text-warm-white hover:border-status-error hover:text-status-error group font-label-mono text-label-mono group flex h-[52px] flex-1 items-center justify-center space-x-2 rounded border px-6 uppercase transition-all duration-300"
         >
-          <span className="material-symbols-outlined text-lg">refresh</span>
+          <span className="material-symbols-outlined text-lg transition-transform duration-300 group-hover:rotate-180">
+            refresh
+          </span>
           <span>Start Over</span>
         </button>
       </div>

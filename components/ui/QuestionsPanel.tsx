@@ -321,8 +321,8 @@ export default function QuestionsPanel({
                 Budget Exhausted
               </p>
               <p className="font-body-output text-text-muted mt-1 text-sm">
-                You have used all 100 tokens for today. Your budget resets
-                tomorrow at midnight UTC.
+                You have used all tokens for today. Your budget resets tomorrow
+                at midnight UTC.
               </p>
             </div>
           </div>

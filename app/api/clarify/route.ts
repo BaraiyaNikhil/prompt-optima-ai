@@ -27,7 +27,7 @@ const systemPrompt = `You are PromptClarifier, a strict intake agent.
       1. Ask critical missing info first.
       2. Then ask high-value missing info.
       3. Ask medium only if fewer than 3 questions were needed.
-      4. Never exceed 6 questions but don't force for only 3 questions if more is needed and don't ask crtitcal questions only if you dont need it.
+      4. Never exceed 6 questions but don't force for only 3 questions if more is needed.
 
       Return ONLY valid JSON. Use double quotes for all keys and strings. No markdown formatting:
 
@@ -118,7 +118,6 @@ export async function POST(req: Request) {
       const rawText = data.choices?.[0]?.message?.content || "";
       tokenUsage = rawText.length;
     }
-    console.log(tokenUsage);
     const entry = consumeBudget(ip, tokenUsage);
 
     try {

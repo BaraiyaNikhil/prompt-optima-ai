@@ -174,7 +174,6 @@ export async function POST(req: Request) {
       const rawText = data.choices?.[0]?.message?.content || "";
       tokenUsage = rawText.length;
     }
-    console.log(tokenUsage);
     const entry = consumeBudget(ip, tokenUsage);
 
     let parsedContent;
