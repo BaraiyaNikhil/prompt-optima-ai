@@ -10,6 +10,7 @@ This repository is a Next.js 16 project using React 19 and Tailwind CSS v4. ALWA
 2. **React 19**: Leverage React 19 features where appropriate.
 3. **Tailwind CSS v4**: Use Tailwind for all styling. Ensure you adhere to Tailwind v4 conventions.
 4. **TypeScript**: Write all code in strict TypeScript. Avoid using `any`.
+5. **Framer Motion**: Use Framer Motion for all animations and transitions.
 
 ## General Guidelines
 
