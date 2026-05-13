@@ -18,7 +18,7 @@ export default function OptimizeLayout({
     <div className="flex min-h-screen flex-col">
       <div className="relative z-10 mx-auto flex w-full flex-1">
         {/* Top Left Logo Box */}
-        <div className="border-border-subtle bg-bg-primary fixed top-0 left-0 z-40 hidden h-14 w-20 items-center justify-center border border-b md:flex">
+        <div className="border-border-subtle bg-bg-primary fixed top-0 left-0 z-60 hidden h-14 w-20 items-center justify-center border border-b md:flex">
           <Link
             href="/"
             aria-label="Go to Home"
@@ -36,7 +36,7 @@ export default function OptimizeLayout({
 
         <SideNav />
         {/* Header is rendered inside the page (needs client state for onReset/hasSession) */}
-        <main className="flex w-full flex-1 justify-center md:ml-20">
+        <main className="flex w-full flex-1 justify-center pb-16 md:pb-0 md:ml-20">
           {children}
         </main>
       </div>
