@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Playfair_Display, DM_Mono, Lora } from "next/font/google";
+import { Playfair_Display, DM_Mono } from "next/font/google";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -13,10 +13,7 @@ const dmMono = DM_Mono({
   subsets: ["latin"],
 });
 
-const lora = Lora({
-  variable: "--font-lora",
-  subsets: ["latin"],
-});
+
 
 export const metadata: Metadata = {
   title: "PromptOptimaAI",
@@ -31,7 +28,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${playfair.variable} ${dmMono.variable} ${lora.variable} dark antialiased`}
+      className={`${playfair.variable} ${dmMono.variable} dark antialiased`}
     >
       <head>
         <link
