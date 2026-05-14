@@ -129,6 +129,7 @@ export default function OptimizePage() {
           <ResultPanel
             result={optimizeResult}
             targetModel={setupContext.target_model}
+            outputType={setupContext.output_type}
             onReset={handleReset}
           />
         )}

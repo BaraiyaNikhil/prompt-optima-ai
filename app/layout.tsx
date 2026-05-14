@@ -13,8 +13,6 @@ const dmMono = DM_Mono({
   subsets: ["latin"],
 });
 
-
-
 export const metadata: Metadata = {
   title: "PromptOptimaAI",
   description: "Transforming your ideas into prompts that AI can understand",
