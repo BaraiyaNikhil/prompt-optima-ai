@@ -36,7 +36,7 @@ export default function OptimizeLayout({
 
         <SideNav />
         {/* Header is rendered inside the page (needs client state for onReset/hasSession) */}
-        <main className="flex w-full flex-1 justify-center pb-16 md:pb-0 md:ml-20">
+        <main className="flex w-full flex-1 justify-center pb-16 md:ml-20 md:pb-0">
           {children}
         </main>
       </div>

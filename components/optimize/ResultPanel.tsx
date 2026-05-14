@@ -1,18 +1,41 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import type { OptimizeResponse } from "@/types/api";
+import { db } from "@/lib/db";
 
 interface ResultPanelProps {
   result: OptimizeResponse;
   targetModel: string;
+  outputType: string;
   onReset: () => void;
 }
 
 export default function ResultPanel({
   result,
   targetModel,
+  outputType,
   onReset,
 }: ResultPanelProps) {
   const [copied, setCopied] = useState(false);
+  const hasSaved = useRef(false);
+
+  // Auto-save to IndexedDB on mount (once per result)
+  useEffect(() => {
+    if (hasSaved.current || !result.optimized_prompt) return;
+    hasSaved.current = true;
+
+    const title = result.optimized_prompt.slice(0, 80);
+    db.history
+      .add({
+        title,
+        optimizedPrompt: result.optimized_prompt,
+        targetModel,
+        outputType,
+        createdAt: Date.now(),
+      })
+      .catch(() => {
+        /* silent — history is non-critical */
+      });
+  }, [result.optimized_prompt, targetModel, outputType]);
 
   const handleCopy = async () => {
     if (!result.optimized_prompt) return;
@@ -39,13 +62,6 @@ export default function ResultPanel({
 
       {/* The Reveal (Output Panel) */}
       <div className="bg-bg-surface border-border-subtle border-t-accent-gold group relative mb-8 rounded border border-t-2 p-8 shadow-[0_8px_30px_rgb(0,0,0,0.5)]">
-        <div className="absolute top-0 right-0 hidden items-center space-x-2 p-4 opacity-50 md:flex">
-          <span className="bg-status-success h-2 w-2 rounded-full shadow-[0_0_8px_rgba(76,175,125,0.8)]"></span>
-          <span className="font-label-mono text-text-muted text-[10px] tracking-widest uppercase">
-            Process Complete
-          </span>
-        </div>
-
         <div className="mb-6 flex items-center space-x-3">
           <span className="material-symbols-outlined text-accent-gold">
             auto_awesome

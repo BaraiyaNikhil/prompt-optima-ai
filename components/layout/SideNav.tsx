@@ -23,6 +23,11 @@ const NAV_ITEMS: NavItem[] = [
     href: "/optimize",
     label: "Optimization",
   },
+  {
+    icon: "history",
+    href: "/history",
+    label: "History",
+  },
 ];
 
 export default function SideNav() {
@@ -30,36 +35,34 @@ export default function SideNav() {
 
   return (
     <nav
-      className="border-border-subtle bg-bg-primary/95 backdrop-blur-sm fixed z-50 flex 
-        bottom-0 left-0 w-full h-16 flex-row border-t
-        md:top-0 md:h-full md:w-20 md:flex-col md:border-r md:border-t-0 md:bottom-auto"
+      className="border-border-subtle bg-bg-primary/95 fixed bottom-0 left-0 z-50 flex h-16 w-full flex-row border-t backdrop-blur-sm md:top-0 md:bottom-auto md:h-full md:w-20 md:flex-col md:border-t-0 md:border-r"
       aria-label="Main navigation"
     >
       {/* Top spacer — accounts for header height (56px) - Desktop only */}
-      <div className="hidden md:block h-14 w-full shrink-0" />
+      <div className="hidden h-14 w-full shrink-0 md:block" />
 
       {/* Brand rotated label - Desktop only */}
-      <div className="hidden md:block font-headline-panel text-accent-gold my-15 -rotate-90 text-sm font-bold tracking-widest whitespace-nowrap uppercase select-none">
+      <div className="font-headline-panel text-accent-gold my-15 hidden -rotate-90 text-sm font-bold tracking-widest whitespace-nowrap uppercase select-none md:block">
         REFINERY
       </div>
 
       {/* Nav Items */}
-      <div className="flex flex-1 md:w-full md:flex-col flex-row md:space-y-2 h-full md:h-auto">
+      <div className="flex h-full flex-1 flex-row md:h-auto md:w-full md:flex-col md:space-y-2">
         {NAV_ITEMS.map((item) => {
           const isActive = item.href !== null && pathname === item.href;
 
           const iconEl = (
-            <div className="flex flex-col items-center justify-center gap-1 relative z-10">
+            <div className="relative z-10 flex flex-col items-center justify-center gap-1">
               <span
-                className="material-symbols-outlined text-[20px] md:text-[24px] transition-transform duration-200 group-hover:scale-110 group-active:scale-95"
+                className="material-symbols-outlined text-[20px] transition-transform duration-200 group-hover:scale-110 group-active:scale-95 md:text-[24px]"
                 style={{
                   fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0",
                 }}
               >
                 {item.icon}
               </span>
-              <span className="md:hidden font-label-mono text-[9px] uppercase tracking-wider font-semibold">
-                 {item.label.split('—')[0].trim()}
+              <span className="font-label-mono text-[9px] font-semibold tracking-wider uppercase md:hidden">
+                {item.label.split("—")[0].trim()}
               </span>
             </div>
           );
@@ -68,11 +71,12 @@ export default function SideNav() {
             flex-1 md:flex-none md:w-full h-full md:h-auto md:py-4
           `;
           const activeClass = "text-accent-gold";
-          const inactiveClass = "text-text-muted hover:bg-bg-surface hover:text-text-warm-white"; 
+          const inactiveClass =
+            "text-text-muted hover:bg-bg-surface hover:text-text-warm-white";
           const disabledClass = "text-text-muted cursor-not-allowed opacity-40";
 
           const tooltip = (
-            <span className="hidden md:block bg-bg-elevated border-border-subtle text-text-warm-white font-label-mono pointer-events-none absolute top-1/2 left-full ml-3 -translate-y-1/2 border px-3 py-1.5 text-[10px] tracking-widest whitespace-nowrap uppercase opacity-0 shadow-2xl transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-1">
+            <span className="bg-bg-elevated border-border-subtle text-text-warm-white font-label-mono pointer-events-none absolute top-1/2 left-full ml-3 hidden -translate-y-1/2 border px-3 py-1.5 text-[10px] tracking-widest whitespace-nowrap uppercase opacity-0 shadow-2xl transition-all duration-200 group-hover:translate-x-1 group-hover:opacity-100 md:block">
               {item.label}
             </span>
           );
@@ -86,7 +90,7 @@ export default function SideNav() {
                 aria-disabled="true"
               >
                 {/* Disabled pattern overlay for industrial feel */}
-                <div className="absolute inset-0 opacity-[0.03] bg-[radial-gradient(circle_at_center,var(--tw-gradient-stops))] from-text-muted to-transparent bg-size-[4px_4px]" />
+                <div className="from-text-muted absolute inset-0 bg-[radial-gradient(circle_at_center,var(--tw-gradient-stops))] to-transparent bg-size-[4px_4px] opacity-[0.03]" />
                 {iconEl}
                 {tooltip}
               </div>
@@ -106,13 +110,13 @@ export default function SideNav() {
                   {/* Highlight Line */}
                   <motion.div
                     layoutId="activeNavLine"
-                    className="absolute top-0 left-0 w-full h-[3px] bg-accent-gold md:h-full md:w-[3px]"
+                    className="bg-accent-gold absolute top-0 left-0 h-[3px] w-full md:h-full md:w-[3px]"
                     transition={{ type: "spring", stiffness: 350, damping: 30 }}
                   />
                   {/* Glow/Background for active state */}
                   <motion.div
                     layoutId="activeNavBg"
-                    className="absolute inset-0 bg-accent-gold/10 mix-blend-screen"
+                    className="bg-accent-gold/10 absolute inset-0 mix-blend-screen"
                     transition={{ type: "spring", stiffness: 350, damping: 30 }}
                   />
                 </>
@@ -125,7 +129,7 @@ export default function SideNav() {
       </div>
 
       {/* Version tag - Desktop only */}
-      <div className="hidden md:block mt-auto pb-6">
+      <div className="mt-auto hidden pb-6 md:block">
         <div className="font-label-mono text-text-muted mb-16 -rotate-90 text-xs tracking-widest whitespace-nowrap uppercase opacity-40 mix-blend-difference">
           V 0.0.1-ALPHA
         </div>

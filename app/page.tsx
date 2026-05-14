@@ -31,7 +31,7 @@ export default function Home() {
           </div>
 
           {/* How It Works Bento */}
-          <div className="pt-5 md:pt-stack-lg w-full">
+          <div className="md:pt-stack-lg w-full pt-5">
             <h2 className="font-label-mono text-label-mono text-text-muted mb-stack-lg border-border-subtle mx-auto max-w-[200px] border-b pb-4 text-center tracking-widest uppercase">
               Process
             </h2>

@@ -6,9 +6,9 @@ import type {
   SetupContext,
   OptimizeResponse,
 } from "@/types/api";
-import SetupPanel from "@/components/ui/SetupPanel";
-import QuestionsPanel from "@/components/ui/QuestionsPanel";
-import ResultPanel from "@/components/ui/ResultPanel";
+import SetupPanel from "@/components/optimize/SetupPanel";
+import QuestionsPanel from "@/components/optimize/QuestionsPanel";
+import ResultPanel from "@/components/optimize/ResultPanel";
 import Header from "@/components/layout/Header";
 
 export default function OptimizePage() {
@@ -129,6 +129,7 @@ export default function OptimizePage() {
           <ResultPanel
             result={optimizeResult}
             targetModel={setupContext.target_model}
+            outputType={setupContext.output_type}
             onReset={handleReset}
           />
         )}
