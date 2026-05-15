@@ -7,6 +7,11 @@ import type {
   SetupContext,
   OptimizeResponse,
 } from "@/types/api";
+import {
+  PanelLoadingOverlay,
+  ButtonScanBeam,
+  LoadingDots,
+} from "@/components/optimize/LoadingBeam";
 
 interface QuestionsPanelProps {
   clarifyData: ClarifyResponse;
@@ -152,6 +157,12 @@ export default function QuestionsPanel({
 
   return (
     <div className="bg-bg-surface border-border-subtle relative overflow-hidden border p-8 md:p-12">
+      {loading && (
+        <PanelLoadingOverlay
+          label="OPTIMIZING"
+          sublabel="Building your precision prompt…"
+        />
+      )}
       {/* ── Context summary bar ── */}
       <div className="bg-bg-elevated border-border-subtle mb-10 flex flex-wrap items-center gap-3 border p-4">
         <span className="border-accent-gold text-accent-gold font-label-mono text-label-mono rounded-full border px-4 py-1.5">
@@ -342,13 +353,23 @@ export default function QuestionsPanel({
           type="button"
           onClick={handleSubmit}
           disabled={loading || !allCriticalAnswered}
-          className="bg-accent-gold text-bg-primary font-label-mono text-label-mono flex h-[52px] w-full items-center justify-center gap-2 rounded-none font-semibold tracking-widest uppercase transition-all hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:brightness-100"
+          className="bg-accent-gold text-bg-primary font-label-mono text-label-mono relative flex h-[52px] w-full items-center justify-center gap-2 overflow-hidden rounded-none font-semibold tracking-widest uppercase transition-all hover:-translate-y-0.5 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:brightness-100"
         >
-          <span>{loading ? "OPTIMIZING…" : "BUILD MY PROMPT"}</span>
-          {!loading && (
-            <span className="material-symbols-outlined text-[18px]">
-              arrow_forward
-            </span>
+          {loading && <ButtonScanBeam />}
+          {loading ? (
+            <>
+              <span className="relative z-10 tracking-[0.25em]">
+                OPTIMIZING
+              </span>
+              <LoadingDots className="relative z-10" />
+            </>
+          ) : (
+            <>
+              <span>BUILD MY PROMPT</span>
+              <span className="material-symbols-outlined text-[18px]">
+                arrow_forward
+              </span>
+            </>
           )}
         </button>
 

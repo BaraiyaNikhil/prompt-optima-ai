@@ -3,6 +3,11 @@
 import React, { useState } from "react";
 import type { ClarifyResponse, SetupContext } from "@/types/api";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import {
+  PanelLoadingOverlay,
+  ButtonScanBeam,
+  LoadingDots,
+} from "@/components/optimize/LoadingBeam";
 
 const Models = [
   "GPT-5.4",
@@ -98,7 +103,13 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
   };
 
   return (
-    <div className="bg-bg-surface border-border-subtle gap-stack-md flex flex-col border p-8 md:p-12">
+    <div className="bg-bg-surface border-border-subtle gap-stack-md relative flex flex-col border p-8 md:p-12">
+      {loading && (
+        <PanelLoadingOverlay
+          label="ANALYZING"
+          sublabel="Dissecting your prompt with AI…"
+        />
+      )}
       <h1 className="font-headline-panel text-headline-panel text-text-warm-white">
         Initialize Parameters
       </h1>
@@ -325,13 +336,21 @@ export default function SetupPanel({ onComplete }: SetupPanelProps) {
       <button
         onClick={handleAnalyze}
         disabled={loading}
-        className="bg-accent-gold text-bg-primary font-label-mono text-label-mono mt-6 flex h-[52px] w-full items-center justify-center gap-2 rounded-none font-semibold transition-all hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:brightness-100"
+        className="bg-accent-gold text-bg-primary font-label-mono text-label-mono relative mt-6 flex h-[52px] w-full items-center justify-center gap-2 overflow-hidden rounded-none font-semibold tracking-widest uppercase transition-all hover:-translate-y-0.5 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0 disabled:hover:brightness-100"
       >
-        <span>{loading ? "ANALYZING..." : "ANALYZE MY IDEA"}</span>
-        {!loading && (
-          <span className="material-symbols-outlined text-[18px]">
-            arrow_forward
-          </span>
+        {loading && <ButtonScanBeam />}
+        {loading ? (
+          <>
+            <span className="relative z-10 tracking-[0.25em]">ANALYZING</span>
+            <LoadingDots className="relative z-10" />
+          </>
+        ) : (
+          <>
+            <span>ANALYZE MY IDEA</span>
+            <span className="material-symbols-outlined text-[18px]">
+              arrow_forward
+            </span>
+          </>
         )}
       </button>
     </div>
