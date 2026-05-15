@@ -33,7 +33,6 @@ const systemPrompt = `You are PromptClarifier, a strict intake agent.
 
       Output schema:
       {
-        "need_more_info": true | false,
         "question_count": 3-6,
         "questions": [
           {

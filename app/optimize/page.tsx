@@ -39,6 +39,7 @@ export default function OptimizePage() {
     setOptimizeResult(result);
     setCurrentStep(3);
     setBudgetTick((t) => t + 1);
+    window.scrollTo(0, 0);
   }, []);
 
   const handleReset = useCallback(() => {
