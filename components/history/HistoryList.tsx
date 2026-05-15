@@ -14,11 +14,13 @@ const PAGE_SIZE = 10;
 interface HistoryListProps {
   selectedId: number | null;
   onSelect: (record: HistoryRecord) => void;
+  onDeleted?: (id: number) => void;
 }
 
 export default function HistoryList({
   selectedId,
   onSelect,
+  onDeleted,
 }: HistoryListProps) {
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [deletingId, setDeletingId] = useState<number | null>(null);
@@ -65,6 +67,9 @@ export default function HistoryList({
     setDeletingId(id);
     await db.history.delete(id);
     setDeletingId(null);
+    if (onDeleted) {
+      onDeleted(id);
+    }
   };
 
   // ── Loading state ──────────────────────────────────────────────────────────

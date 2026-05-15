@@ -32,6 +32,12 @@ export default function HistoryPage() {
     setSelectedRecord(null);
   };
 
+  const handleDeleted = (id: number) => {
+    if (selectedRecord?.id === id) {
+      setSelectedRecord(null);
+    }
+  };
+
   return (
     <div className="flex w-full flex-col pt-5">
       {/* ── Page Header ── */}
@@ -69,7 +75,11 @@ export default function HistoryPage() {
                 key="list-mobile"
                 className="border-border-subtle bg-bg-primary min-h-[60vh] border"
               >
-                <HistoryList selectedId={null} onSelect={handleSelect} />
+                <HistoryList
+                  selectedId={null}
+                  onSelect={handleSelect}
+                  onDeleted={handleDeleted}
+                />
               </div>
             )}
           </AnimatePresence>
@@ -82,6 +92,7 @@ export default function HistoryPage() {
             <HistoryList
               selectedId={effectiveRecord?.id ?? null}
               onSelect={handleSelect}
+              onDeleted={handleDeleted}
             />
           </div>
 
