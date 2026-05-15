@@ -176,7 +176,7 @@ export default function ResultPanel({
 
         <div className="mt-8 flex justify-end">
           <span className="font-label-mono text-text-muted text-[10px] uppercase">
-            Characters: {editablePrompt.length}
+            Characters: {editablePrompt?.length}
           </span>
           <span className="text-text-muted mx-2 text-[10px]">/</span>
           <span className="font-label-mono text-text-muted text-[10px] uppercase">

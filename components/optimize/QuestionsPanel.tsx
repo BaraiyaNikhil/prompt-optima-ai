@@ -207,7 +207,10 @@ export default function QuestionsPanel({
 
               <div className="flex-1">
                 {/* Question text */}
-                <label className="font-body-question text-body-question text-text-warm-white mb-4 block">
+                <label
+                  htmlFor={`custom-answer-${q.id}`}
+                  className="font-body-question text-body-question text-text-warm-white mb-4 block"
+                >
                   {isCritical && (
                     <span className="text-status-error mr-1">*</span>
                   )}
@@ -277,6 +280,8 @@ export default function QuestionsPanel({
                   <div className="overflow-hidden">
                     <input
                       type="text"
+                      id={`custom-answer-${q.id}`}
+                      name={`custom-answer-${q.id}`}
                       className="font-body-output text-body-output border-accent-gold bg-bg-elevated text-text-warm-white placeholder:text-text-muted focus:ring-accent-gold w-full resize-none rounded-none border p-4 transition-all placeholder:italic focus:ring-1 focus:outline-none"
                       placeholder="Type your custom answer here…"
                       value={customText[q.id] ?? ""}
