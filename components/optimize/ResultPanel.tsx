@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import type { OptimizeResponse } from "@/types/api";
 import { db } from "@/lib/db";
+import CopyActionModal from "@/components/ui/CopyActionModal";
 
 interface ResultPanelProps {
   result: OptimizeResponse;
@@ -15,7 +16,9 @@ export default function ResultPanel({
   outputType,
   onReset,
 }: ResultPanelProps) {
-  const [copied, setCopied] = useState(false);
+  const [editablePrompt, setEditablePrompt] = useState(result.optimized_prompt);
+  const [isEditing, setIsEditing] = useState(false);
+  const [dbRecordId, setDbRecordId] = useState<number | null>(null);
   const hasSaved = useRef(false);
 
   // Auto-save to IndexedDB on mount (once per result)
@@ -32,19 +35,52 @@ export default function ResultPanel({
         outputType,
         createdAt: Date.now(),
       })
+      .then((id) => {
+        // Dexie returns the primary key of the new object
+        setDbRecordId(id as number);
+      })
       .catch(() => {
         /* silent — history is non-critical */
       });
   }, [result.optimized_prompt, targetModel, outputType]);
 
-  const handleCopy = async () => {
-    if (!result.optimized_prompt) return;
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (isEditing && textareaRef.current) {
+      textareaRef.current.style.height = "0px";
+      const scrollHeight = textareaRef.current.scrollHeight;
+      textareaRef.current.style.height = `${scrollHeight}px`;
+    }
+  }, [isEditing, editablePrompt]);
+
+  const handleSaveEdit = () => {
+    setIsEditing(false);
+    if (dbRecordId) {
+      const title = editablePrompt.slice(0, 80);
+      db.history
+        .update(dbRecordId, {
+          title,
+          optimizedPrompt: editablePrompt,
+        })
+        .catch(() => {
+          // silently fail
+        });
+    }
+  };
+
+  const handleShare = async () => {
     try {
-      await navigator.clipboard.writeText(result.optimized_prompt);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (navigator.share) {
+        await navigator.share({
+          title: "Optimized Prompt",
+          text: editablePrompt,
+        });
+      } else {
+        await navigator.clipboard.writeText(editablePrompt);
+      }
     } catch {
-      // silently fail
+      // User cancelled share or other error
     }
   };
 
@@ -62,22 +98,85 @@ export default function ResultPanel({
 
       {/* The Reveal (Output Panel) */}
       <div className="bg-bg-surface border-border-subtle border-t-accent-gold group relative mb-8 rounded border border-t-2 p-8 shadow-[0_8px_30px_rgb(0,0,0,0.5)]">
-        <div className="mb-6 flex items-center space-x-3">
-          <span className="material-symbols-outlined text-accent-gold">
-            auto_awesome
-          </span>
-          <h2 className="font-label-mono text-label-mono text-accent-gold tracking-widest uppercase">
-            ✦ YOUR OPTIMIZED PROMPT
-          </h2>
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center space-x-3">
+            <span className="material-symbols-outlined text-accent-gold">
+              auto_awesome
+            </span>
+            <h2 className="font-label-mono text-label-mono text-accent-gold tracking-widest uppercase">
+              ✦ YOUR OPTIMIZED PROMPT
+            </h2>
+          </div>
+
+          {/* Action Bar */}
+          <div className="flex items-center gap-3">
+            <CopyActionModal prompt={editablePrompt} placement="bottom-end">
+              <button
+                className="text-text-muted hover:text-accent-gold flex items-center gap-1.5 transition-colors"
+                title="Copy / Export"
+              >
+                <span className="material-symbols-outlined text-[16px]">
+                  content_copy
+                </span>
+                <span className="font-label-mono text-[11px] font-semibold tracking-wider uppercase">
+                  Copy
+                </span>
+              </button>
+            </CopyActionModal>
+            <span className="text-border-subtle">|</span>
+            <button
+              onClick={() => {
+                if (isEditing) {
+                  handleSaveEdit();
+                } else {
+                  setIsEditing(true);
+                }
+              }}
+              className={`${
+                isEditing ? "text-accent-gold" : "text-text-muted"
+              } hover:text-accent-gold flex items-center gap-1.5 transition-colors`}
+              title={isEditing ? "Save Edits" : "Edit Prompt"}
+            >
+              <span className="material-symbols-outlined text-[16px]">
+                {isEditing ? "save" : "edit"}
+              </span>
+              <span className="font-label-mono text-[11px] font-semibold tracking-wider uppercase">
+                {isEditing ? "Save" : "Edit"}
+              </span>
+            </button>
+            <span className="text-border-subtle">|</span>
+            <button
+              onClick={handleShare}
+              className="text-text-muted hover:text-accent-gold flex items-center gap-1.5 transition-colors"
+              title="Share"
+            >
+              <span className="material-symbols-outlined text-[16px]">
+                share
+              </span>
+              <span className="font-label-mono text-[11px] font-semibold tracking-wider uppercase">
+                Share
+              </span>
+            </button>
+          </div>
         </div>
 
-        <div className="font-body-output text-body-output text-text-warm-white wrap-break-word whitespace-pre-wrap">
-          {result.optimized_prompt}
-        </div>
+        {isEditing ? (
+          <textarea
+            ref={textareaRef}
+            value={editablePrompt}
+            onChange={(e) => setEditablePrompt(e.target.value)}
+            className="font-body-output text-body-output text-text-warm-white border-border-subtle focus:border-accent-gold focus:ring-accent-gold/20 min-h-[100px] w-full resize-none overflow-hidden rounded border bg-black/20 p-4 focus:ring-1 focus:outline-none"
+            autoFocus
+          />
+        ) : (
+          <div className="font-body-output text-body-output text-text-warm-white wrap-break-word whitespace-pre-wrap">
+            {editablePrompt}
+          </div>
+        )}
 
         <div className="mt-8 flex justify-end">
           <span className="font-label-mono text-text-muted text-[10px] uppercase">
-            Token: {result.optimized_prompt.length} tokens
+            Characters: {editablePrompt.length}
           </span>
           <span className="text-text-muted mx-2 text-[10px]">/</span>
           <span className="font-label-mono text-text-muted text-[10px] uppercase">
@@ -112,18 +211,19 @@ export default function ResultPanel({
 
       {/* Actions */}
       <div className="mt-auto flex flex-col gap-4 pt-8 sm:flex-row">
-        <button
-          onClick={handleCopy}
-          className="bg-accent-gold text-bg-primary font-label-mono text-label-mono group flex h-[52px] flex-1 transform items-center justify-center space-x-2 rounded px-6 font-semibold uppercase transition-all hover:-translate-y-0.5 hover:brightness-110"
+        <CopyActionModal
+          prompt={editablePrompt}
+          placement="top"
+          className="flex-1"
         >
-          <span className="material-symbols-outlined text-lg">
-            {copied ? "check" : "content_copy"}
-          </span>
-          <span>{copied ? "Copied!" : "Copy Prompt"}</span>
-        </button>
+          <button className="bg-accent-gold text-bg-primary font-label-mono text-label-mono group flex h-[52px] w-full transform items-center justify-center space-x-2 rounded px-6 font-semibold uppercase transition-all hover:-translate-y-0.5 hover:brightness-110">
+            <span className="material-symbols-outlined text-lg">ios_share</span>
+            <span>Export Prompt</span>
+          </button>
+        </CopyActionModal>
         <button
           onClick={onReset}
-          className="border-border-subtle text-text-warm-white hover:border-status-error hover:text-status-error group font-label-mono text-label-mono group flex h-[52px] flex-1 items-center justify-center space-x-2 rounded border px-6 uppercase transition-all duration-300"
+          className="border-border-subtle text-text-warm-white hover:border-status-error hover:text-status-error group font-label-mono text-label-mono flex h-[52px] flex-1 items-center justify-center space-x-2 rounded border px-6 uppercase transition-all duration-300"
         >
           <span className="material-symbols-outlined text-lg transition-transform duration-300 group-hover:rotate-180">
             refresh
