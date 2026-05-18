@@ -139,15 +139,15 @@ export async function POST(req: Request) {
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-          "HTTP-Referer": "http://localhost:3000",
+          "HTTP-Referer": process.env.NEXT_PUBLIC_BASE_URL!,
           "X-Title": "PromptOptimaAI",
           "X-OpenRouter-Cache": "true",
         },
         body: JSON.stringify({
           models: [
-            "inclusionai/ring-2.6-1t:free",
             "openai/gpt-oss-120b:free",
-            "tencent/hy3-preview:free",
+            "poolside/laguna-xs.2:free",
+            "z-ai/glm-4.5-air:free",
           ],
           messages: [
             { role: "system", content: SYSTEM_PROMPT },
