@@ -42,7 +42,7 @@ export default function Header({
           </span>
           <span className="text-border-subtle font-label-mono text-sm">/</span>
           <span className="font-label-mono text-label-mono text-text-muted text-sm tracking-[0.15em] uppercase opacity-80">
-            ALPHA
+            V1.0
           </span>
         </div>
 

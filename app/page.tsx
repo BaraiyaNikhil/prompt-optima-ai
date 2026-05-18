@@ -107,13 +107,13 @@ export default function Home() {
           <div className="font-headline-panel text-accent-gold hidden font-bold tracking-widest uppercase">
             PromptOptimaAi
           </div>
-          <div className="flex space-x-6">
+          <div className="flex flex-col items-center gap-4 text-center md:flex-row md:gap-6 md:text-left">
             <p className="font-label-mono text-text-muted hover:text-accent-gold cursor-help text-[10px] tracking-widest uppercase transition-colors">
               <sup>66</sup> Make life easy for your AI and Self <sub>99</sub>
             </p>
             <Link
               className="font-label-mono text-text-muted hover:text-accent-gold cursor-pointer text-[10px] tracking-widest uppercase transition-colors"
-              href="#"
+              href="/terms"
             >
               Terms
             </Link>

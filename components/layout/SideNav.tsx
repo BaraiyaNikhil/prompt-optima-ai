@@ -131,7 +131,7 @@ export default function SideNav() {
       {/* Version tag - Desktop only */}
       <div className="mt-auto hidden pb-6 md:block">
         <div className="font-label-mono text-text-muted mb-16 -rotate-90 text-xs tracking-widest whitespace-nowrap uppercase opacity-40 mix-blend-difference">
-          V 0.0.1-ALPHA
+          V 1.0
         </div>
       </div>
     </nav>
