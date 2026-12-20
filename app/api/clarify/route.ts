@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import type { ClarifyRequest } from "@/types/api";
+import type { ClarifyRequest, ClarifyResponse } from "@/types/api";
 import { hasAvailableBudget, consumeBudget, getBudget } from "@/lib/budget";
+import { AiProviderError, generateJsonCompletion } from "@/lib/ai";
 
 const systemPrompt = `You are PromptClarifier, a strict intake agent. 
 
@@ -74,73 +75,26 @@ export async function POST(req: Request) {
                         model: ${target_model || "unknown"}
                         vague_prompt: ${raw_input}`;
 
-    const response = await fetch(
-      "https://openrouter.ai/api/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-          "HTTP-Referer": process.env.NEXT_PUBLIC_BASE_URL!,
-          "X-Title": "PromptOptimaAI",
-          "X-OpenRouter-Cache": "true",
-        },
-        body: JSON.stringify({
-          models: [
-            "openai/gpt-oss-120b:free",
-            "poolside/laguna-xs.2:free",
-            "z-ai/glm-4.5-air:free",
-          ],
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: userPrompt },
-          ],
-          response_format: { type: "json_object" },
-        }),
-      }
-    );
+    const result = await generateJsonCompletion<ClarifyResponse>({
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ],
+      validateJson: (parsed) =>
+        Array.isArray(parsed.questions) ||
+        typeof parsed.need_more_info === "boolean",
+    });
 
-    if (!response.ok) {
-      const err = await response.text();
-      return NextResponse.json(
-        { error: "Failed to connect to AI model", details: err },
-        { status: response.status }
-      );
-    }
+    const entry = consumeBudget(ip, result.tokenUsage);
 
-    const data = await response.json();
-    let parsedContent;
-
-    // Dynamic Token Deduction
-    let tokenUsage = data.usage?.total_tokens;
-    if (typeof tokenUsage !== "number") {
-      const rawText = data.choices?.[0]?.message?.content || "";
-      tokenUsage = rawText.length;
-    }
-    const entry = consumeBudget(ip, tokenUsage);
-
-    try {
-      let rawContent: string = data.choices[0].message.content;
-
-      // Extract everything between the first '{' and the last '}'
-      const firstBrace = rawContent.indexOf("{");
-      const lastBrace = rawContent.lastIndexOf("}");
-
-      if (firstBrace !== -1 && lastBrace !== -1) {
-        rawContent = rawContent.substring(firstBrace, lastBrace + 1);
-      }
-
-      parsedContent = JSON.parse(rawContent);
-    } catch (e) {
-      console.error(
-        "JSON parsing failed. Raw content:",
-        data.choices[0].message.content
-      );
-      parsedContent = { raw_response: data.choices[0].message.content };
-    }
-
-    return NextResponse.json({ ...parsedContent, remaining: entry.remaining });
+    return NextResponse.json({ ...result.data, remaining: entry.remaining });
   } catch (err: unknown) {
+    if (err instanceof AiProviderError) {
+      return NextResponse.json(
+        { error: "Failed to connect to AI model", details: err.details },
+        { status: err.status }
+      );
+    }
     const message = err instanceof Error ? err.message : "Unknown error";
     return NextResponse.json(
       { error: "Internal Server Error", details: message },
