@@ -179,7 +179,9 @@ async function callOpenRouter<T>(
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
         "HTTP-Referer":
-          process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+          process.env.NEXT_PUBLIC_BASE_URL ||
+          process.env.NEXT_PUBLIC_SITE_URL ||
+          "http://localhost:3000",
         "X-Title": "PromptOptimaAI",
         "X-OpenRouter-Cache": "true",
       },
