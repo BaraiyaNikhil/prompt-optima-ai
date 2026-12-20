@@ -8,28 +8,30 @@ import type {
 
 const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
 const NVIDIA_API_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
-const REQUEST_TIMEOUT_MS = 35_000;
+const REQUEST_TIMEOUT_MS = 25_000;
+const OPENROUTER_ROUTER_MODEL = "openrouter/free";
 
 /**
- * Primary OpenRouter free-tier fallback chain.
- * Ends with `openrouter/free` (OpenRouter's permanent Free Models Router) so
- * requests continue working automatically even if individual `:free` slugs rotate.
+ * Primary OpenRouter free-tier fallback chain (OpenRouter enforces <= 3 items).
+ * All models support `response_format`, ending with `openrouter/free` so
+ * requests keep routing automatically even if individual `:free` slugs rotate.
  */
 export const OPENROUTER_FREE_MODELS = [
-  "nvidia/nemotron-3-ultra-550b-a55b:free",
-  "nvidia/nemotron-3.5-lightning:free",
-  "google/gemma-4-26b-a4b-it:free",
-  "openrouter/free",
+  "google/gemma-4-31b-it:free",
+  "nvidia/nemotron-3.5-super-vl:free",
+  OPENROUTER_ROUTER_MODEL,
 ] as const;
 
 /**
- * Backup NVIDIA NIM free-tier models (used via `NVIDIA_API_KEY`) when
- * OpenRouter is unavailable, rate-limited, or fails to return valid JSON.
+ * Backup NVIDIA NIM models (used via `NVIDIA_API_KEY`) when OpenRouter is
+ * unavailable, rate-limited, or fails to return valid JSON.
  */
 export const NVIDIA_BACKUP_MODELS = [
-  "meta/llama-3.3-70b-instruct",
-  "nvidia/nemotron-3-ultra-550b-a55b",
-  "meta/llama-3.1-70b-instruct",
+  "qwen/qwen4-35b-a3b",
+  "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "moonshotai/kimi-k3.1-pro",
+  "google/gemma-3-12b-it",
 ] as const;
 
 export class AiProviderError extends Error {
@@ -52,7 +54,11 @@ function parseJsonFromContent<T>(
   rawContent: string,
   validateJson?: (parsed: Record<string, unknown>) => boolean
 ): T {
-  const cleaned = rawContent.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+  let cleaned = rawContent.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+  const closingThinkIdx = cleaned.toLowerCase().indexOf("</think>");
+  if (closingThinkIdx !== -1) {
+    cleaned = cleaned.slice(closingThinkIdx + "</think>".length).trim();
+  }
   const firstBrace = cleaned.indexOf("{");
   const lastBrace = cleaned.lastIndexOf("}");
 
@@ -81,7 +87,9 @@ function isResponseFormatRejection(status: number, errorText: string): boolean {
   }
   const normalized = errorText.toLowerCase();
   return (
-    normalized.includes("response_format") || normalized.includes("json_object")
+    normalized.includes("response_format") ||
+    normalized.includes("json_object") ||
+    normalized.includes("structured_output")
   );
 }
 
@@ -171,31 +179,56 @@ async function callOpenRouter<T>(
   maxTokens: number | undefined,
   validateJson?: (parsed: Record<string, unknown>) => boolean
 ): Promise<AiCompletionResult<T>> {
-  return executeCompletionRequest<T>(
-    {
-      provider: "openrouter",
-      url: OPENROUTER_API_URL,
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-        "HTTP-Referer":
-          process.env.NEXT_PUBLIC_BASE_URL ||
-          process.env.NEXT_PUBLIC_SITE_URL ||
-          "http://localhost:3000",
-        "X-Title": "PromptOptimaAI",
-        "X-OpenRouter-Cache": "true",
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${apiKey}`,
+    "HTTP-Referer":
+      process.env.NEXT_PUBLIC_BASE_URL ||
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      "http://localhost:3000",
+    "X-Title": "PromptOptimaAI",
+    "X-OpenRouter-Cache": "true",
+  };
+
+  try {
+    return await executeCompletionRequest<T>(
+      {
+        provider: "openrouter",
+        url: OPENROUTER_API_URL,
+        headers,
+        buildBody: (useJsonMode) => ({
+          models: [...OPENROUTER_FREE_MODELS],
+          messages,
+          ...(temperature !== undefined ? { temperature } : {}),
+          ...(maxTokens !== undefined ? { max_tokens: maxTokens } : {}),
+          ...(useJsonMode ? { response_format: { type: "json_object" } } : {}),
+        }),
+        fallbackModelName: OPENROUTER_FREE_MODELS[0],
       },
-      buildBody: (useJsonMode) => ({
-        models: [...OPENROUTER_FREE_MODELS],
-        messages,
-        ...(temperature !== undefined ? { temperature } : {}),
-        ...(maxTokens !== undefined ? { max_tokens: maxTokens } : {}),
-        ...(useJsonMode ? { response_format: { type: "json_object" } } : {}),
-      }),
-      fallbackModelName: OPENROUTER_FREE_MODELS[0],
-    },
-    validateJson
-  );
+      validateJson
+    );
+  } catch (err: unknown) {
+    // If any slug in the models array rotated out or errored, try the standalone router directly.
+    if (err instanceof AiProviderError && err.status === 429) {
+      throw err;
+    }
+    return executeCompletionRequest<T>(
+      {
+        provider: "openrouter",
+        url: OPENROUTER_API_URL,
+        headers,
+        buildBody: (useJsonMode) => ({
+          model: OPENROUTER_ROUTER_MODEL,
+          messages,
+          ...(temperature !== undefined ? { temperature } : {}),
+          ...(maxTokens !== undefined ? { max_tokens: maxTokens } : {}),
+          ...(useJsonMode ? { response_format: { type: "json_object" } } : {}),
+        }),
+        fallbackModelName: OPENROUTER_ROUTER_MODEL,
+      },
+      validateJson
+    );
+  }
 }
 
 async function callNvidiaNim<T>(
